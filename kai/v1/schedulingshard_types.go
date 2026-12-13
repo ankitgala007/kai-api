@@ -141,7 +141,7 @@ type SchedulingShardSpec struct {
 	// New plugins can be added by specifying a name not in the default set.
 	// Default plugins and their priorities (higher runs first):
 	// predicates=1900, proportion=1800, priority=1700, nodeavailability=1600,
-	// resourcetype=1500, podaffinity=1400, elastic=1300, kubeflow=1200,
+	// resourcetype=1500, podaffinity=1400, tainttoleration=1350, elastic=1300, kubeflow=1200,
 	// ray=1100, subgrouporder=1000, taskorder=900, nominatednode=800,
 	// dynamicresources=700, minruntime=600, topology=500, snapshot=400,
 	// sg-nodelocalgreedy=360, sg-multinodegang=350, gpupack/gpuspread=300,
@@ -217,6 +217,7 @@ var defaultPluginPriorities = map[string]int{
 	"nodeavailability":   1600,
 	"resourcetype":       1500,
 	"podaffinity":        1400,
+	"tainttoleration":    1350,
 	"elastic":            1300,
 	"kubeflow":           1200,
 	"ray":                1100,
@@ -272,6 +273,9 @@ func (s *SchedulingShardSpec) setDefaultPlugins() {
 		}
 		if s.MinRuntime.ReclaimMinRuntime != nil {
 			defaults["minruntime"].Arguments["defaultReclaimMinRuntime"] = *s.MinRuntime.ReclaimMinRuntime
+		}
+		if s.MinRuntime.ConsolidationMinRuntime != nil {
+			defaults["minruntime"].Arguments["defaultConsolidationMinRuntime"] = *s.MinRuntime.ConsolidationMinRuntime
 		}
 	}
 
@@ -342,6 +346,10 @@ type MinRuntime struct {
 	// ReclaimMinRuntime specifies the minimum runtime of a job in queue before it can be reclaimed
 	// +kubebuilder:validation:Optional
 	ReclaimMinRuntime *string `json:"reclaimMinRuntime,omitempty"`
+
+	// ConsolidationMinRuntime specifies the default minimum runtime before a job can be moved by consolidation.
+	// +kubebuilder:validation:Optional
+	ConsolidationMinRuntime *string `json:"consolidationMinRuntime,omitempty"`
 }
 
 // PlacementStrategy defines the scheduling strategy of NodePool
